@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html data-page-node-id="hw4xSXcftKQH8GNdT2MaaR" lang="zh-CN">
+<head data-page-node-id="xVfI5SLOLfqv1jSCux7IvY">
+<script data-page-node-id="Nh2xr8zFP6JEeuPAzgjaQ1" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="e1HCDBFJBS1mgJ7CuTRIE0" charset="UTF-8">
+<meta data-page-node-id="56QTJDlE3YjfO1CL3iKzvF" content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title data-page-node-id="gHVc0U1rMEJU9oJRQX6NMA" data-pnid-children="j36JTyGJkCeD2eMUyL6Wmr">立方米统计（CBM 计算器）Demo</title>
+<style data-page-node-id="kXNVCWBAIenHjA3ZLoltzl" data-pnid-children="a5XriuTVL06vpTIJ50JpXD">
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --primary: #2f6bff;
+    --primary-hover: #1f55e0;
+    --success: #16a34a;
+    --success-hover: #128a3e;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #ef4444;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  h1 {
+    font-size: 19px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 12px;
+    margin-top: 4px;
+  }
+
+  /* 顶部 Tab */
+  .tabs {
+    display: flex;
+    background: #e9edf5;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    flex: none;
+  }
+  .unit-toggle {
+    display: inline-flex;
+    background: #eef1f7;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .unit-toggle button {
+    border: none;
+    background: transparent;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .unit-toggle button.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    font-weight: 600;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    background: #fff;
+  }
+  .field input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+  }
+  .field input:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+  .order-field { margin-bottom: 12px; }
+  .preview {
+    margin-top: 14px;
+    padding: 13px 14px;
+    background: #f0f5ff;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #1d4ed8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .preview .value { font-size: 17px; font-weight: 700; }
+  .btn-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+    min-height: 50px;
+    width: 100%;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: var(--success-hover); }
+  .btn-ghost {
+    background: #fff; color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: #f9fafb; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-row.split { flex-direction: row; }
+  .btn-row.split .btn { flex: 1; width: auto; }
+
+  .summary-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background: #f0f5ff;
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+  }
+  .summary-strip .stat { display: flex; align-items: baseline; gap: 5px; }
+  .summary-strip .label { font-size: 12px; color: #1d4ed8; }
+  .summary-strip .number { font-size: 22px; font-weight: 800; color: #1d4ed8; font-variant-numeric: tabular-nums; }
+  .summary-strip .unit { font-size: 12px; color: #1d4ed8; }
+
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .item-card.editing {
+    border-color: var(--primary);
+    background: #f0f5ff;
+    box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+  }
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .item-no { font-weight: 700; font-size: 14px; color: var(--primary); }
+  .item-ops { display: flex; gap: 6px; }
+  .icon-btn {
+    border: none;
+    width: 34px; height: 34px;
+    border-radius: 9px; cursor: pointer;
+    font-size: 16px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .edit-btn { background: #e0eaff; color: var(--primary); }
+  .edit-btn:hover { background: #cfe0ff; }
+  .del-btn { background: #fee2e2; color: var(--danger); }
+  .del-btn:hover { background: #fecaca; }
+  .item-dims {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .item-vol { font-weight: 700; color: var(--text); font-size: 14px; }
+  .empty {
+    text-align: center; color: #9ca3af; font-size: 14px; padding: 22px 0;
+  }
+
+  .result-panel { display: none; }
+  .result-panel.show { display: block; }
+  .result-hero {
+    background: linear-gradient(135deg, #2f6bff, #1f55e0);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 22px 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .result-hero .big { font-size: 38px; font-weight: 800; }
+  .result-hero .cap { font-size: 13px; opacity: .85; margin-top: 2px; }
+  .result-meta {
+    display: flex; gap: 10px 20px; justify-content: center; margin-top: 12px;
+    font-size: 14px; flex-wrap: wrap;
+  }
+  .result-meta span b { font-size: 18px; }
+  .copy-btn { margin-top: 0; }
+
+  /* 历史记录 */
+  .hist-search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hist-search input {
+    flex: 1;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    background: #fff;
+  }
+  .hist-search input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+  }
+  .hist-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .chk-all { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .chk-all input, .rec-check input { width: 18px; height: 18px; }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .mini-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .mini-btn.danger { color: var(--danger); border-color: #fecaca; }
+  .clean-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    width: 100%;
+  }
+  .clean-row input {
+    width: 64px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 15px;
+    text-align: center;
+  }
+  .rec-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .rec-check { padding-top: 2px; flex: none; }
+  .rec-main { flex: 1; min-width: 0; }
+  .rec-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .rec-no { font-weight: 700; font-size: 14px; }
+  .rec-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .rec-dims { font-size: 13px; margin-bottom: 4px; word-break: break-all; }
+  .rec-meta { font-size: 12px; color: var(--muted); }
+  .rec-ops { display: flex; flex-direction: column; gap: 6px; flex: none; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #111827; color: #fff;
+    padding: 11px 22px; border-radius: 12px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: .25s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .back-top {
+    position: fixed;
+    right: 16px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(47,107,255,.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+  }
+  .back-top.show { display: flex; }
+
+  @media (min-width: 480px) {
+    .form-grid { grid-template-columns: repeat(4, 1fr); }
+    .btn-row { flex-direction: row; }
+    .btn { width: auto; flex: 1; }
+    .wrap { max-width: 720px; }
+    .rec-ops { flex-direction: row; }
+  }
+</style>
+</head>
+<body data-page-node-id="qxVFMlEgtiFyudt0SsErmF">
+<div data-page-node-id="4O3zjewcM6FYwR83ZvFpKa" class="wrap">
+  <h1 data-page-node-id="wsLaV1kogMd3fxpWKQMDDh"><!--pnid:lUwvPFGaNQObqNplDLUCOt-->立方米统计</h1>
+
+  <div data-page-node-id="TKniDzfEDgSCVS5F9R7s25" class="tabs">
+    <button data-page-node-id="QLV4xfMmv7NjgSoYRrNNjw" class="tab active" data-tab="entry"><!--pnid:1YxbrWaEFxa6XTN9MBdqXS-->数据录入</button>
+    <button data-page-node-id="g1oZfTKSh0NONsenKpvZTE" class="tab" data-tab="history"><!--pnid:ZEW5dqBGBb8IzubLXGxa5j-->历史记录</button>
+  </div>
+
+  <!--pnid:JMFXhsWq1Vx1JoAdijjvGt--><!-- ============ 数据录入 ============ -->
+  <div data-page-node-id="3wcB6i4l6gkfEpcJGOlDVu" id="entryPanel">
+    <div data-page-node-id="NenFyzK2uPmYwqi9O77bDf" class="card" id="inputCard">
+      <h2 data-page-node-id="DVNEVOTGQGPasNU6CaeYki">
+        <span data-page-node-id="nvEX5PJIuz0ORKxmAam83T" class="step-badge"><!--pnid:fw3pGT4JjZdLmDc2ZI0sA6-->1</span><!--pnid:L2BMXvvvZa3RZGl7z5N8V9-->
+        录入货物尺寸
+        <span data-page-node-id="LS26kHiLCg2BuGPIBymFW5" class="unit-toggle">
+          <button data-page-node-id="SHWC1fey9Xs6oJKdz1GrDI" class="active" data-unit="cm" type="button"><!--pnid:pT5FqfqFJVQA6ablHjhWf6-->厘米 (cm)</button>
+          <button data-page-node-id="eJFuXlYsS6UpLwlj5Y8xON" data-unit="m" type="button"><!--pnid:NTwqsQiPkUpHznTT8ING6n-->米 (m)</button>
+        </span>
+      </h2>
+      <form data-page-node-id="eRy4tgTqThY9hccD3QG3LI" autocomplete="off" id="entryForm" onsubmit="return false;">
+        <div data-page-node-id="CYCqDNs4RDttI5WLNlAjeu" class="field order-field">
+          <label data-page-node-id="KZiSUapTyzG2EZgTNaiLdR"><!--pnid:b41FBTTbR29N1c3ocEpMNE-->入仓号（订单编号，可选）</label>
+          <input data-page-node-id="yeBsezNDDxoeq8FmgVazbp" enterkeyhint="next" id="orderNo" maxlength="50" placeholder="选填，例如：RK20250101" type="text">
+        </div>
+        <div data-page-node-id="Ml6A2yNhaSWSIHv23RVMa2" class="form-grid">
+          <div data-page-node-id="GPPZRay3tluPZLDYCW8mTR" class="field">
+            <label data-page-node-id="C7yQsB1yuzWPn1iJjMdEka"><!--pnid:u96yAovo0A6SfnaZHwpI5l-->长</label>
+            <input data-page-node-id="WqpBZ9jyA2fGtwrWthx5I0" enterkeyhint="next" id="length" inputmode="decimal" min="0" placeholder="0.00" step="any" type="number">
+          </div>
+          <div data-page-node-id="llmrB8ZdHikRkcB7AvvSmJ" class="field">
+            <label data-page-node-id="Kn6wEresBusUNjchqU9zY9"><!--pnid:m7HtmasZXAhobDgu5cXnpw-->宽</label>
+            <input data-page-node-id="rqpMRm3CRJUirBsSD2hf4u" enterkeyhint="next" id="width" inputmode="decimal" min="0" placeholder="0.00" step="any" type="number">
+          </div>
+          <div data-page-node-id="jnl09VwDkWsxkZ6muTzywP" class="field">
+            <label data-page-node-id="qxuETSjYNrsiTwCyWuAt35"><!--pnid:H89DoyYcPJFxaF1XErL8z8-->高</label>
+            <input data-page-node-id="WsZ0QvwRAdEeQ4xfgyejUd" enterkeyhint="next" id="height" inputmode="decimal" min="0" placeholder="0.00" step="any" type="number">
+          </div>
+          <div data-page-node-id="a33UpCLYyEV2YY3a9JJlqw" class="field">
+            <label data-page-node-id="fYFCu451JdAx37DHFaDIJW"><!--pnid:skMPK5mevOTkN0xBAdB4jl-->数量（整数）</label>
+            <input data-page-node-id="aBYSKdWf1IDC5niKbUYYrR" enterkeyhint="go" id="qty" inputmode="numeric" min="1" placeholder="1" step="1" type="number" value="1">
+          </div>
+        </div>
+      </form>
+      <div data-page-node-id="OoU6jVewjH0XlgVWfVDtdp" class="preview" id="preview" style="display:none">
+        <span data-page-node-id="4FPVqaqtuy6bY9XDVSnptg"><!--pnid:3ZnEuFFnqSfqsJjO7URHLj-->本件小计</span>
+        <span data-page-node-id="iT7TvYITxrfmK8Xq0HDKr9" class="value" id="previewValue"><!--pnid:9KAeVAoRt9Icn20nRqMqLs-->—</span>
+      </div>
+      <div data-page-node-id="OHuws1ydK7wMgIyyIvdOCW" class="btn-row">
+        <button data-page-node-id="8AB6k0urNFF1sUIAgBzPTl" class="btn btn-primary" id="addBtn"><!--pnid:e9dFHfuzgFVS870x1Y5abY-->＋ 添加这件货物</button>
+        <button data-page-node-id="xEtYuK8NQroer8NRn3KvHJ" class="btn btn-ghost" id="cancelEditBtn" style="display:none"><!--pnid:QA9LFFJ0qQMQvT4WzGhTXk-->取消编辑</button>
+      </div>
+    </div>
+
+    <div data-page-node-id="eJ6yKWkKZ9yfPrNJL5QPGD" class="card" id="listCard">
+      <h2 data-page-node-id="E7Rqj4QjUQLyvjK9YIDEdQ"><span data-page-node-id="pYTAUUzuFPOVs6gNtUQZgN" class="step-badge"><!--pnid:C6whk8ZCtfG3LqvIkQq82t-->2</span><!--pnid:ZNLEHsk0lM49QdQe8xMxRg--> 已添加货物</h2>
+      <div data-page-node-id="k51R3hsPPlHzGmvX0mRphw" class="summary-strip">
+        <div data-page-node-id="Kley63C0Gqpe5dJRIMHI4D" class="stat">
+          <span data-page-node-id="9KVcF1t1B0tJ5tAiGZDN2u" class="label"><!--pnid:3AY5tlIaHj7FztlQ5Xe5F6-->件数</span>
+          <span data-page-node-id="KSBARlcsJgZLk1NNsfwfKs" class="number" id="totalQty"><!--pnid:RLLusvcSNqWjIocqMJYnKx-->0</span>
+          <span data-page-node-id="7iOTleALXrMVZc3vmxrkRn" class="unit"><!--pnid:2IOpHUt9xU02ZgPtrKZXZX-->件</span>
+        </div>
+        <div data-page-node-id="8VyufdAXKY53k7iCSV2W3e" class="stat">
+          <span data-page-node-id="YYVZjikuxPKbL8C9XxcM0d" class="label"><!--pnid:LF5BRAZhVgBukXS6NU1x6g-->总方数</span>
+          <span data-page-node-id="Oi9vnZQzR1JwGo8xSmg7pT" class="number" id="totalCbm"><!--pnid:4U5qiZKevW4OS1SJnCpTKx-->0.000</span>
+          <span data-page-node-id="KWLGyDyqNSG76AzejZ2Oyg" class="unit"><!--pnid:O1HkDLlWe5BCnzeGMHJ3UQ-->m³</span>
+        </div>
+      </div>
+      <div data-page-node-id="ZMSjyHf3xBTtRc4SQcXhY4" id="listWrap"></div>
+      <div data-page-node-id="UJ9kqPZ0jUytaX1t4HvcOz" class="btn-row" id="choiceRow" style="display:none">
+        <button data-page-node-id="pXcy52m54ZBEQaCOdpctiL" class="btn btn-success" id="finishBtn"><!--pnid:eIgp1nNY2nopoHhPaQHqHC-->✓ 完成添加（结束订单）</button>
+      </div>
+    </div>
+
+    <div data-page-node-id="878fF0om3qm0sMgTJtnAiW" class="card result-panel" id="resultPanel">
+      <div data-page-node-id="gaTrfFuN9Sa2L7O93MGW7B" class="result-hero">
+        <div data-page-node-id="phIJfIrlBd1zdt9GtUNzXV" class="big" id="resultCbm"><!--pnid:1qsrfmVNi7I6JmbSiub9at-->0.000 <span data-page-node-id="pSx5Y1y47n0Lu79j6yMDPO" style="font-size:20px"><!--pnid:Xk2BKoCtc3stN1pRVraGqm-->m³</span></div>
+        <div data-page-node-id="70ZX1sDMA8iYfEg4prCZ8Q" class="cap"><!--pnid:OKiZDE22Y910ocqjqEAJK0-->订单总体积</div>
+        <div data-page-node-id="YhMxml3KRI10NypvO3u5hi" class="result-meta">
+          <span data-page-node-id="2ZKiLYwVyO2jyZaA9S5lq1"><!--pnid:BKuWnxotIkTlWH4Vm6pYcg-->共 <b data-page-node-id="JPzslZ16iBVuHBkIt76rP2" id="resultQty"><!--pnid:iMFv0mvoR8zrQ9dvPpBVF6-->0</b><!--pnid:r8OaND9pMZgd646pnd0C3b--> 件货物</span>
+          <span data-page-node-id="f1z6VUxOtQq5jcd8meRH80"><!--pnid:YnFjFQkweR4JMCPdkyb7Pf-->共 <b data-page-node-id="x8kJfCRcXqBGS7WZc2izWd" id="resultItems"><!--pnid:qS3Ll4iLnQdfh2X1xL8YoJ-->0</b><!--pnid:MPlQYIeJY1pemWKWynw8uI--> 种规格</span>
+          <span data-page-node-id="aXbvx15Rz2K1PN1Dml6BTv" id="resultOrderNoWrap" style="display:none"><!--pnid:hlOAvcyqc1mNTZSd1MLSec-->入仓号 <b data-page-node-id="pdUANqvnmlNe8rK4B6N7fr" id="resultOrderNo"></b></span>
+        </div>
+      </div>
+      <div data-page-node-id="38OSP1DU1FyffoqsReMdjU" class="btn-row split">
+        <button data-page-node-id="aqq3b7ADyQviHzHGx1nZ78" class="btn btn-primary" id="copyBtn"><!--pnid:IXNoG2iyKRlxhvvkDdlVKX-->📋 复制到剪贴板</button>
+        <button data-page-node-id="6lbGQifSFgFq291r7OGJIZ" class="btn btn-success" id="continueBtn"><!--pnid:s2Pv9KTlT1rC1ZzJiJs2VE-->＋ 继续添加</button>
+      </div>
+      <div data-page-node-id="5OSgNBUJePcl8innOZf554" class="btn-row">
+        <button data-page-node-id="A4WAYJA86vIe2NeWPnBtXx" class="btn btn-ghost" id="restartBtn"><!--pnid:sN8zjLE1qKtt0mKiph8gNB-->开始新的录入</button>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:wu1JlswTPav9YYmmThkQ7f--><!-- ============ 历史记录 ============ -->
+  <div data-page-node-id="BAjh4ZivRrLKREB73ckZKp" id="historyPanel" style="display:none">
+    <div data-page-node-id="MA2Jylgn72bl4Rs9Y1fyKa" class="card">
+      <h2 data-page-node-id="yVnpTRhrvFb5Jk5V6YhEqF"><!--pnid:n1EMlR1v6PcQ0aAPJclNcQ-->历史记录</h2>
+      <div data-page-node-id="n3unAhs5dwtifEDUYnYEFT" class="hist-search">
+        <input data-page-node-id="Mz18E80SJ16h8MqLhgaIik" id="searchInput" placeholder="按入仓号筛选，例如输入 2001" type="search">
+        <button data-page-node-id="cNSUiEsih7FzRzLZ8QBZGB" class="mini-btn" id="clearSearchBtn"><!--pnid:sNbMl2grA2m3IXysHSbrGF-->清除</button>
+      </div>
+      <div data-page-node-id="RfxA8x58QJLicB2QzveAQx" class="hist-toolbar">
+        <label data-page-node-id="yIFv5imRtlec0OW6GT4mJN" class="chk-all"><input data-page-node-id="C9U9tzmNu4nbXP9moC3b3F" id="selectAll" type="checkbox"><!--pnid:diYK4yMkSnUEvd1IFtieGa--> 全选</label>
+        <button data-page-node-id="2ymJ0ap2a9qYvY52XCQaF1" class="mini-btn primary" id="exportBtn"><!--pnid:pPy7DnC2gvZc50O00I0p4h-->导出所选</button>
+        <button data-page-node-id="0X5Zcjn2xKhR4MaiUvWFfu" class="mini-btn danger" id="deleteSelectedBtn"><!--pnid:cINPmBxA71BrgaQvDq3cj8-->删除所选</button>
+        <div data-page-node-id="bqL8zgOsz4hb99yZoX6YEO" class="clean-row">
+          <button data-page-node-id="gAGMBsWD26hnQNNsc8X9C8" class="mini-btn danger" id="cleanBtn"><!--pnid:yhJqCE5lN6WdaJcteRKyOO-->清理</button>
+          <input data-page-node-id="S5VaIJFa7Z2pxwurHSk1J8" id="cleanDays" inputmode="numeric" min="0" type="number" value="3"><!--pnid:IIwz9InBAA7sZvrO7ytier--> 天前的记录
+        </div>
+      </div>
+      <div data-page-node-id="QUzdbRFvjQtnEL88efRVzt" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="6gn3dPGteZBPWgwKlfIasA" class="toast" id="toast"><!--pnid:p5BYumvVYHaQtwYNx4TzZD-->已复制到剪贴板</div>
+
+<button data-page-node-id="GKdjjxY39T7GWMjEbxDclW" class="back-top" id="backTop" title="回到顶部"><!--pnid:d12zVpVG1ICDjZ0AYbagHv-->↑</button>
+
+<script data-page-node-id="2S1zzQLrjuh9OTyi8QP7lr" data-pnid-children="PNjAJrk8xJRMDVhHVlHhqW">
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const unitButtons = document.querySelectorAll('.unit-toggle button');
+  const STORE_KEY = 'cbm_history_v1';
+
+  let unit = 'cm';
+  let items = [];          // 货物列表：{ l, w, h, qty }，单位统一为米
+  let finished = false;
+  let editingIndex = -1;   // -1 新增，>=0 正在编辑该行
+  let editingRecordId = null; // 正在编辑的历史记录 id，null 表示新订单
+  let memStore = null;     // localStorage 不可用时的内存降级
+
+  // ---------- 工具 ----------
+  const fmt = (n) => {
+    const v = Number(n) || 0;
+    return v.toLocaleString('zh-CN', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  };
+  function toMeters(v) {
+    const num = Number(v) || 0;
+    return unit === 'cm' ? num / 100 : num;
+  }
+  function unitLabel() { return unit === 'cm' ? 'cm' : 'm'; }
+  function itemVolume(item) { return item.l * item.w * item.h * item.qty; }
+  function disp(v) {
+    return unit === 'cm' ? Math.round(v * 100 * 100) / 100 : fmt(v);
+  }
+  // 尺寸数字去尾零（50cm → 50，0.5m → 0.5）
+  function dimStr(v, u) {
+    u = u || unit;
+    const val = u === 'cm' ? Math.round(v * 100 * 100) / 100 : Math.round(v * 1000) / 1000;
+    return String(parseFloat(val.toFixed(3)));
+  }
+
+  // ---------- 存储 ----------
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return memStore || [];
+    }
+  }
+  function persistRecords(records) {
+    memStore = records;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(records)); } catch (e) {}
+  }
+
+  // ---------- 复制文本生成 ----------
+  function buildText(orderNo, u, list) {
+    const totalQty = list.reduce((s, it) => s + it.qty, 0);
+    const totalCbm = list.reduce((s, it) => s + itemVolume(it), 0);
+    const unitName = u === 'cm' ? '厘米' : '米';
+    const lines = [];
+    lines.push(orderNo ? '入仓号：' + orderNo + '  单位：' + unitName : '单位：' + unitName);
+    lines.push('');
+    const detail = list.map((it) => {
+      const dims = dimStr(it.l, u) + '×' + dimStr(it.w, u) + '×' + dimStr(it.h, u);
+      return it.qty === 1 ? dims : dims + '×' + it.qty;
+    }).join('+');
+    lines.push(detail);
+    lines.push('');
+    lines.push('总体积 ' + fmt(totalCbm) + ' 立方米');
+    lines.push('总件数：' + totalQty);
+    return lines.join('\n');
+  }
+
+  // ---------- 录入页渲染 ----------
+  function render() {
+    const totalQty = items.reduce((s, it) => s + it.qty, 0);
+    const totalCbm = items.reduce((s, it) => s + itemVolume(it), 0);
+    $('totalQty').textContent = totalQty;
+    $('totalCbm').textContent = fmt(totalCbm);
+
+    const wrap = $('listWrap');
+    if (items.length === 0) {
+      wrap.innerHTML = '<div class="empty">还没有添加货物，请先录入尺寸。</div>';
+    } else {
+      let html = '';
+      items.forEach((it, i) => {
+        html += '<div class="item-card' + (i === editingIndex ? ' editing' : '') + '">' +
+          '<div class="item-head">' +
+            '<span class="item-no">#' + (i + 1) + '</span>' +
+            '<span class="item-ops">' +
+              '<button class="icon-btn edit-btn" data-i="' + i + '" title="编辑">✎</button>' +
+              '<button class="icon-btn del-btn" data-i="' + i + '" title="删除">×</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="item-dims">' + disp(it.l) + ' × ' + disp(it.w) + ' × ' + disp(it.h) + ' ' + unitLabel() + '</div>' +
+          '<div class="item-foot">' +
+            '<span>数量 ' + it.qty + ' 件</span>' +
+            '<span class="item-vol">' + fmt(itemVolume(it)) + ' m³</span>' +
+          '</div>' +
+        '</div>';
+      });
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('.edit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => startEdit(Number(btn.dataset.i)));
+      });
+      wrap.querySelectorAll('.del-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.i);
+          items.splice(idx, 1);
+          if (editingIndex === idx) cancelEdit();
+          else if (editingIndex > idx) editingIndex--;
+          render();
+          if (items.length === 0) hideChoices();
+        });
+      });
+    }
+
+    if (items.length > 0 && !finished) {
+      $('choiceRow').style.display = 'flex';
+    } else {
+      hideChoices();
+    }
+  }
+
+  function hideChoices() { $('choiceRow').style.display = 'none'; }
+
+  function updatePreview() {
+    const l = Number($('length').value);
+    const w = Number($('width').value);
+    const h = Number($('height').value);
+    const qty = Math.max(1, Math.floor(Number($('qty').value) || 1));
+    const ok = l > 0 && w > 0 && h > 0;
+    if (ok) {
+      const vol = toMeters(l) * toMeters(w) * toMeters(h) * qty;
+      $('previewValue').textContent = fmt(vol) + ' m³（' + qty + ' 件）';
+      $('preview').style.display = 'flex';
+    } else {
+      $('preview').style.display = 'none';
+    }
+  }
+
+  function addItem() {
+    const qtyRaw = Number($('qty').value);
+    if ($('qty').value !== '' && !Number.isInteger(qtyRaw)) {
+      toast('数量只能填写整数');
+      $('qty').focus();
+      return;
+    }
+    const l = toMeters($('length').value);
+    const w = toMeters($('width').value);
+    const h = toMeters($('height').value);
+    const qty = Math.max(1, Math.floor(qtyRaw || 1));
+    if (l <= 0 || w <= 0 || h <= 0) {
+      toast('请填写正确的长、宽、高（需大于 0）');
+      $('length').focus();
+      return;
+    }
+    if (editingIndex >= 0) {
+      items[editingIndex] = { l, w, h, qty };
+      toast('已保存修改');
+      cancelEdit(false);
+    } else {
+      items.push({ l, w, h, qty });
+      render();
+      toast('已添加，当前共 ' + items.reduce((s, it) => s + it.qty, 0) + ' 件');
+    }
+    ['length', 'width', 'height'].forEach((id) => ($(id).value = ''));
+    $('qty').value = 1;
+    updatePreview();
+    $('length').focus();
+  }
+
+  function startEdit(i) {
+    editingIndex = i;
+    const it = items[i];
+    $('length').value = unit === 'cm' ? Math.round(it.l * 100 * 100) / 100 : it.l;
+    $('width').value = unit === 'cm' ? Math.round(it.w * 100 * 100) / 100 : it.w;
+    $('height').value = unit === 'cm' ? Math.round(it.h * 100 * 100) / 100 : it.h;
+    $('qty').value = it.qty;
+    $('addBtn').textContent = '✓ 保存修改';
+    $('cancelEditBtn').style.display = 'block';
+    updatePreview();
+    render();
+    $('inputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('length').focus();
+  }
+
+  function cancelEdit(clear = true) {
+    editingIndex = -1;
+    if (clear) {
+      ['length', 'width', 'height'].forEach((id) => ($(id).value = ''));
+      $('qty').value = 1;
+      updatePreview();
+    }
+    $('addBtn').textContent = '＋ 添加这件货物';
+    $('cancelEditBtn').style.display = 'none';
+    render();
+  }
+
+  function finishOrder() {
+    if (items.length === 0) return;
+    finished = true;
+    const totalQty = items.reduce((s, it) => s + it.qty, 0);
+    const totalCbm = items.reduce((s, it) => s + itemVolume(it), 0);
+    $('resultCbm').innerHTML = fmt(totalCbm) + ' <span style="font-size:20px;">m³</span>';
+    $('resultQty').textContent = totalQty;
+    $('resultItems').textContent = items.length;
+    const orderNo = $('orderNo').value.trim();
+    if (orderNo) {
+      $('resultOrderNo').textContent = orderNo;
+      $('resultOrderNoWrap').style.display = 'inline';
+    } else {
+      $('resultOrderNoWrap').style.display = 'none';
+    }
+    $('orderNo').disabled = true;
+    $('resultPanel').classList.add('show');
+    $('inputCard').style.opacity = '.55';
+    $('listCard').style.opacity = '.55';
+    $('addBtn').disabled = true;
+    hideChoices();
+    $('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    saveRecord();
+  }
+
+  function continueAdd() {
+    finished = false;
+    $('orderNo').disabled = false;
+    $('addBtn').disabled = false;
+    $('resultPanel').classList.remove('show');
+    $('resultOrderNoWrap').style.display = 'none';
+    $('inputCard').style.opacity = '1';
+    $('listCard').style.opacity = '1';
+    render();
+    $('inputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('length').focus();
+  }
+
+  function restart() {
+    items = [];
+    finished = false;
+    editingIndex = -1;
+    editingRecordId = null;
+    $('addBtn').textContent = '＋ 添加这件货物';
+    $('cancelEditBtn').style.display = 'none';
+    ['length', 'width', 'height'].forEach((id) => ($(id).value = ''));
+    $('qty').value = 1;
+    $('orderNo').value = '';
+    $('orderNo').disabled = false;
+    $('resultOrderNoWrap').style.display = 'none';
+    $('resultPanel').classList.remove('show');
+    $('inputCard').style.opacity = '1';
+    $('listCard').style.opacity = '1';
+    $('addBtn').disabled = false;
+    updatePreview();
+    render();
+    $('inputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('length').focus();
+  }
+
+  // ---------- 历史记录 ----------
+  function saveRecord() {
+    const records = loadRecords();
+    const orderNo = $('orderNo').value.trim();
+    const now = Date.now();
+    const snapshot = items.map((it) => ({ l: it.l, w: it.w, h: it.h, qty: it.qty }));
+    let id;
+    if (editingRecordId) {
+      id = editingRecordId;
+      const idx = records.findIndex((r) => r.id === id);
+      if (idx >= 0) {
+        records[idx] = Object.assign({}, records[idx], { orderNo, unit, items: snapshot, updatedAt: now });
+      } else {
+        records.push({ id, orderNo, unit, items: snapshot, createdAt: now, updatedAt: now });
+      }
+    } else {
+      id = now;
+      records.push({ id, orderNo, unit, items: snapshot, createdAt: now, updatedAt: now });
+    }
+    editingRecordId = id; // 之后「继续添加」再完成会覆盖同一条
+    records.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+    persistRecords(records);
+  }
+
+  function formatTime(t) {
+    const p = (n) => String(n).padStart(2, '0');
+    return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes());
+  }
+
+  function renderHistory() {
+    const records = loadRecords();
+    const keyword = ($('searchInput').value || '').trim().toLowerCase();
+    const filtered = keyword
+      ? records.filter((r) => (r.orderNo || '').toLowerCase().includes(keyword))
+      : records;
+    const wrap = $('historyList');
+    if (records.length === 0) {
+      wrap.innerHTML = '<div class="empty">暂无历史记录</div>';
+    } else if (filtered.length === 0) {
+      wrap.innerHTML = '<div class="empty">未找到匹配「' + keyword + '」的记录</div>';
+    } else {
+      let html = '';
+      filtered.forEach((r) => {
+        const t = new Date(r.updatedAt || r.createdAt);
+        const totalQty = r.items.reduce((s, it) => s + it.qty, 0);
+        const totalCbm = r.items.reduce((s, it) => s + itemVolume(it), 0);
+        const dimsPreview = r.items.map((it) => {
+          const d = dimStr(it.l, r.unit) + '×' + dimStr(it.w, r.unit) + '×' + dimStr(it.h, r.unit);
+          return it.qty === 1 ? d : d + '×' + it.qty;
+        }).join(' + ');
+        html += '<div class="rec-card">' +
+          '<label class="rec-check"><input type="checkbox" class="rec-checkbox" data-id="' + r.id + '"></label>' +
+          '<div class="rec-main">' +
+            '<div class="rec-head">' +
+              '<span class="rec-no">' + (r.orderNo || '未填入仓号') + '</span>' +
+              '<span class="rec-time">' + formatTime(t) + '</span>' +
+            '</div>' +
+            '<div class="rec-dims">' + dimsPreview + '</div>' +
+            '<div class="rec-meta">' + totalQty + ' 件 · ' + fmt(totalCbm) + ' m³ · ' + r.items.length + ' 种规格 · 单位：' + (r.unit === 'cm' ? '厘米' : '米') + '</div>' +
+          '</div>' +
+          '<div class="rec-ops">' +
+            '<button class="mini-btn" data-act="edit" data-id="' + r.id + '">修改</button>' +
+            '<button class="mini-btn danger" data-act="del" data-id="' + r.id + '">删除</button>' +
+          '</div>' +
+        '</div>';
+      });
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('.mini-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.id);
+          if (btn.dataset.act === 'edit') {
+            const rec = records.find((r) => r.id === id);
+            if (rec) loadRecordForEdit(rec);
+          } else if (btn.dataset.act === 'del') {
+            if (confirm('确定删除这条记录吗？')) deleteRecords([id]);
+          }
+        });
+      });
+    }
+    $('selectAll').checked = false;
+  }
+
+  function loadRecordForEdit(record) {
+    editingRecordId = record.id;
+    unit = record.unit;
+    unitButtons.forEach((b) => b.classList.toggle('active', b.dataset.unit === unit));
+    items = record.items.map((it) => ({ l: it.l, w: it.w, h: it.h, qty: it.qty }));
+    $('orderNo').value = record.orderNo || '';
+    finished = false;
+    editingIndex = -1;
+    $('addBtn').textContent = '＋ 添加这件货物';
+    $('cancelEditBtn').style.display = 'none';
+    ['length', 'width', 'height'].forEach((id) => ($(id).value = ''));
+    $('qty').value = 1;
+    $('orderNo').disabled = false;
+    $('addBtn').disabled = false;
+    $('resultPanel').classList.remove('show');
+    $('resultOrderNoWrap').style.display = 'none';
+    $('inputCard').style.opacity = '1';
+    $('listCard').style.opacity = '1';
+    updatePreview();
+    render();
+    switchTab('entry');
+    $('length').focus();
+  }
+
+  function deleteRecords(ids) {
+    let records = loadRecords();
+    records = records.filter((r) => !ids.includes(r.id));
+    persistRecords(records);
+    renderHistory();
+  }
+
+  function getSelectedIds() {
+    return [...document.querySelectorAll('.rec-checkbox:checked')].map((c) => Number(c.dataset.id));
+  }
+
+  function exportSelected() {
+    const ids = getSelectedIds();
+    if (ids.length === 0) { toast('请先勾选要导出的记录'); return; }
+    const records = loadRecords();
+    const selected = records.filter((r) => ids.includes(r.id));
+    const valid = selected.filter((r) => r.orderNo && r.orderNo.trim());
+    if (valid.length === 0) { toast('所选记录均未填写入仓号，无法导出'); return; }
+    const skipped = selected.length - valid.length;
+    const texts = valid.map((r) => buildText(r.orderNo, r.unit, r.items));
+    const msg = skipped > 0 ? '复制成功，已跳过 ' + skipped + ' 条未填入仓号数据' : undefined;
+    copyText(texts.join('\n\n========================\n\n'), msg);
+  }
+
+  function deleteSelected() {
+    const ids = getSelectedIds();
+    if (ids.length === 0) { toast('请先勾选要删除的记录'); return; }
+    if (!confirm('确定删除选中的 ' + ids.length + ' 条记录吗？')) return;
+    deleteRecords(ids);
+  }
+
+  function cleanOldRecords() {
+    const raw = Number($('cleanDays').value);
+    const days = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 3;
+    const cutoff = Date.now() - days * 86400000;
+    const records = loadRecords();
+    const kept = records.filter((r) => (r.updatedAt || r.createdAt) >= cutoff);
+    const removed = records.length - kept.length;
+    persistRecords(kept);
+    renderHistory();
+    toast(removed > 0 ? '已清理 ' + removed + ' 条 ' + days + ' 天前的记录' : '没有 ' + days + ' 天前的记录');
+  }
+
+  // ---------- Tab 切换 ----------
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+    $('entryPanel').style.display = name === 'entry' ? '' : 'none';
+    $('historyPanel').style.display = name === 'history' ? '' : 'none';
+    $('backTop').classList.toggle('show', name === 'history');
+    if (name === 'history') renderHistory();
+  }
+
+  // ---------- 剪贴板 ----------
+  function copyResult() {
+    copyText(buildText($('orderNo').value.trim(), unit, items));
+  }
+  async function copyText(text, successMsg) {
+    successMsg = successMsg || '已复制到剪贴板';
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        fallbackCopy(text);
+      }
+      toast(successMsg);
+    } catch (e) {
+      fallbackCopy(text);
+      toast(successMsg);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  // ---------- 事件绑定 ----------
+  document.querySelectorAll('.tab').forEach((t) => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
+  unitButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      unit = btn.dataset.unit;
+      unitButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      updatePreview();
+      render();
+    });
+  });
+  ['length', 'width', 'height', 'qty'].forEach((id) => {
+    $(id).addEventListener('input', updatePreview);
+  });
+  const fieldOrder = ['length', 'width', 'height', 'qty'];
+  fieldOrder.forEach((id, i) => {
+    $(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        if (i < fieldOrder.length - 1) $(fieldOrder[i + 1]).focus();
+        else addItem();
+      }
+    });
+  });
+  $('orderNo').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      $('length').focus();
+    }
+  });
+  $('addBtn').addEventListener('click', addItem);
+  $('cancelEditBtn').addEventListener('click', () => cancelEdit());
+  $('finishBtn').addEventListener('click', finishOrder);
+  $('copyBtn').addEventListener('click', copyResult);
+  $('continueBtn').addEventListener('click', continueAdd);
+  $('restartBtn').addEventListener('click', restart);
+  $('selectAll').addEventListener('change', (e) => {
+    document.querySelectorAll('.rec-checkbox').forEach((c) => (c.checked = e.target.checked));
+  });
+  $('exportBtn').addEventListener('click', exportSelected);
+  $('deleteSelectedBtn').addEventListener('click', deleteSelected);
+  $('cleanBtn').addEventListener('click', cleanOldRecords);
+  $('backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('searchInput').addEventListener('input', renderHistory);
+  $('clearSearchBtn').addEventListener('click', () => {
+    $('searchInput').value = '';
+    renderHistory();
+    $('searchInput').focus();
+  });
+  render();
+  $('length').focus();
+})();
+</script>
+</body>
+</html>
